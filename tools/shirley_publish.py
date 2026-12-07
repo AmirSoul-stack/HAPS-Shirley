@@ -16,7 +16,7 @@ Policy (set by Luis, Nov 9 2026): lenient.
 import json, re, sys, os, datetime
 
 ALLOWED = {
-    'jobs': ['date', 'end', 'property', 'who', 'task', 'status', 'source', 'id', 'urgent', 'short'],
+    'jobs': ['date', 'end', 'property', 'who', 'task', 'status', 'source', 'id', 'urgent', 'short', 'kind', 'due', 'now'],
     'activity': ['date', 'property', 'person', 'photos', 'first', 'last'],
     'properties': ['property', 'city', 'photos', 'last_activity', 'days_quiet', 'status', 'photos_14d', 'days_worked', 'crew'],
     'team': ['name', 'match', 'aliases', 'role', 'account', 'note'],
@@ -28,7 +28,7 @@ NONPROPERTY = ['Team', 'Property not named']
 # Real properties that are valid even with no recent activity (hidden from tiles until they have activity).
 KNOWN_PROPS = ['Avanti Chalet', 'Ritz Unit 402', 'Carbondale', 'Elkhorn Escape', "Kiki's"] + NONPROPERTY
 # Family names of owners, guests, vendors and staff: public page shows first names only (Luis, Nov 9 2026).
-SURNAMES = ['Guber', 'Mothner', 'Sanchez', 'McNicholl', 'Gomez', 'Lapp', 'Caal', 'Hedrick', 'Mora', 'Embry']
+SURNAMES = ['Guber', 'Mothner', 'Sanchez', 'McNicholl', 'Gomez', 'Lapp', 'Caal', 'Hedrick', 'Mora', 'Embry', 'Swanston', 'Walkush', 'Ross']
 STREET_SUFFIX = r'\s+(Road|Rd|Drive|Dr|Court|Ct|Lane|Ln|Avenue|Ave|Street|St|Way|Circle|Cir|Place|Pl)\.?$'
 
 # ---- hard-block patterns -------------------------------------------------
