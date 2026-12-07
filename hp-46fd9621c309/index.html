@@ -436,7 +436,6 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
       });
       sec.append(t);
     });
-    main.append(sec);
 
     /* later */
     var later = live.filter(function (j) { return due(j) > wk && (kind(j) === 'arrival' || kind(j) === 'event'); }).sort(by);
@@ -453,6 +452,8 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
       });
       main.append(t);
     }
+
+    main.append(sec);
 
     /* missed last week */
     var missed = live.filter(function (j) { return kind(j) === 'task' && due(j) < T && due(j) >= back; }).sort(by);
