@@ -257,7 +257,7 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
 .hw-hint{color:var(--mute);font-size:13px;margin:6px 0 0}
 .hw-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.hw-people div{background:#fff;border-radius:10px;padding:8px 12px;border-left:6px solid var(--tan)}.hw-people b{display:block}.hw-people span{font-size:13px;color:var(--mute)}
 .hw details{background:#fff;border-radius:12px;padding:12px 18px;margin-top:22px}.hw summary{font-weight:800;cursor:pointer}.hw details h3{margin:12px 0 0;font-size:15px}
-.hw details.hw-work{background:none;padding:0}.hw .hw-work summary{display:inline-block;list-style:none;background:var(--bo);color:#fff;border-radius:99px;padding:12px 22px}.hw .hw-work summary::-webkit-details-marker{display:none}.hw .hw-work summary::after{content:' \25BE'}.hw .hw-work[open] summary::after{content:' \25B4'}
+.hw details.hw-work{background:none;padding:0}.hw .hw-work summary{display:inline-block;list-style:none;background:var(--bo);color:#fff;border-radius:99px;padding:12px 22px}.hw .hw-work summary::-webkit-details-marker{display:none}.hw .hw-work summary::after{content:' \25BE'}.hw .hw-work[open] summary::after{content:' \25B4'}.hw .hw-work[open] summary{margin-bottom:10px}
 </style>
 </head><body class="locked">
 <div id="gate"><div class="box"><h1>High Altitude Property Services</h1><p class="s">Field Pulse. Sign in to see it.</p>
@@ -442,7 +442,7 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
     /* later */
     var later = live.filter(function (j) { return due(j) > wk && (kind(j) === 'arrival' || kind(j) === 'event'); }).sort(by);
     if (later.length) {
-      main.append(el('h2', null, 'Later'));
+      var soon = el('details', 'hw-work'); soon.append(el('summary', null, 'Heads up: coming soon')); main.append(soon);
       var t = el('table');
       group(later, function (j) { return due(j) + '|' + j.property; }).forEach(function (g) {
         var tr = el('tr'), c = el('td'), f = g.items[0];
@@ -452,7 +452,7 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
         if (prep.length) c.append(list(prep));
         tr.append(el('td', 'd', lab(due(f))), c); t.append(tr);
       });
-      main.append(t);
+      soon.append(t);
     }
 
     main.append(sec);
