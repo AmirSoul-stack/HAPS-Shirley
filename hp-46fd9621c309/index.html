@@ -258,6 +258,15 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
 .hw-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.hw-people div{background:#fff;border-radius:10px;padding:8px 12px;border-left:6px solid var(--tan)}.hw-people b{display:block}.hw-people span{font-size:13px;color:var(--mute)}
 .hw details{background:#fff;border-radius:12px;padding:12px 18px;margin-top:22px}.hw summary{font-weight:800;cursor:pointer}.hw details h3{margin:12px 0 0;font-size:15px}
 .hw details.hw-work{background:none;padding:0}.hw .hw-work summary{display:inline-block;list-style:none;background:var(--bo);color:#fff;border-radius:99px;padding:12px 22px}.hw .hw-work summary::-webkit-details-marker{display:none}.hw .hw-work summary::after{content:' \25BE'}.hw .hw-work[open] summary::after{content:' \25B4'}.hw .hw-work[open] summary{margin-bottom:10px}
+.cal-key{margin:0 0 8px;font-size:14px;color:var(--mute)}.cal-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 0;vertical-align:-1px;border:1px solid #c9bda8}.cal-key span{white-space:nowrap;margin-right:12px;display:inline-block}
+.hw i.arr{background:var(--bo)}.hw i.visit{background:var(--tan)}.hw i.task{background:#fff}
+.cal-c{border-radius:9px;padding:7px 9px;margin-bottom:6px;overflow-wrap:break-word}.cal-c b{display:block}.cal-c.arr{background:var(--bo);color:#fff}.cal-c.visit{background:var(--tan);color:var(--ch)}.cal-c.task{background:#fff;border:1px solid #d9cdb9}
+.cal-c .who{display:block;color:inherit;font-size:.85em}.cal-c .hw-flag{background:var(--ch);color:var(--or);margin-top:4px}
+.cal-none{margin:6px 0;color:var(--mute);font-size:14px}
+.cal-week{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;font-size:14px}.cal-col{background:#fbf7f0;border-radius:10px;padding:5px}.cal-dh{text-align:center;margin-bottom:6px}.cal-dh span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mute)}.cal-dh b{font-size:24px}
+.cal-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cal-strip button{background:#fff;border:0;border-radius:10px;padding:6px 0;min-height:84px;color:var(--ch);font-family:inherit;cursor:pointer}.cal-strip span{display:block;font-size:13px;font-weight:700}.cal-strip b{display:block;font-size:24px;line-height:1.2}.cal-strip u{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;text-decoration:none;padding:0 2px}.cal-strip i{width:8px;height:8px;border-radius:50%;border:1px solid #8a8175}.cal-strip i.arr{border-color:var(--bo)}.cal-strip i.visit{border-color:var(--tan)}.cal-strip button.on{background:var(--ch);color:#fff}
+.cal-pane{display:none;font-size:19px}.cal-pane.on{display:block}.cal-pane h3{margin:14px 0 8px;font-size:22px}.cal-pane .cal-c{padding:11px 13px;margin-bottom:8px}.cal-pane .hw-flag{font-size:15px}
+@media(min-width:900px){.cal-week{display:grid}.cal-strip,.cal-panes{display:none}}
 </style>
 </head><body class="locked">
 <div id="gate"><div class="box"><h1>High Altitude Property Services</h1><p class="s">Field Pulse. Sign in to see it.</p>
@@ -391,19 +400,39 @@ body.locked > *:not(#gate):not(script):not(style) { display:none; }
     /* next 7 days */
     var next = live.filter(function (j) { return due(j) > T && due(j) <= wk && !j.now; }).sort(by);
     main.append(el('h2', null, 'Next 7 days'));
-    var grid = el('div', 'hw-grid');
-    group(next, function (j) { return due(j) + '|' + j.property; }).forEach(function (g) {
-      var first = g.items[0], when = dt(due(first));
-      var heads = g.items.filter(function (j) { return kind(j) === 'arrival' || kind(j) === 'event'; });
-      var rest = g.items.filter(function (j) { return heads.indexOf(j) < 0; });
-      var c = el('div', 'hw-card' + (g.items.some(function (j) { return kind(j) === 'arrival'; }) ? ' arr' : ''));
-      var d = el('div', 'hw-date'); d.append(el('span', null, D[when.getUTCDay()]), el('b', null, String(when.getUTCDate())), el('span', null, M[when.getUTCMonth()]));
-      var body = el('div'); body.append(el('h3', null, first.property === 'Team' ? 'Team' : pname(first.property)));
-      heads.forEach(function (j) { body.append(tag(el('p', 'hw-what', title(j)), j.who)); });
-      if (rest.length) body.append(list(rest));
-      c.append(d, body); grid.append(c);
+    var days = [1, 2, 3, 4, 5, 6, 7].map(function (n) { return add(T, n); });
+    var on = function (d) { return next.filter(function (j) { return due(j) === d; }); };
+    var type = function (j) { return kind(j) === 'arrival' || /\b(leaves|leave|stay ends)\b/i.test(title(j)) ? 'arr' : kind(j) === 'event' ? 'visit' : 'task'; };
+    var chips = function (box, d) {
+      var items = on(d);
+      if (!items.length) box.append(el('p', 'cal-none', 'Nothing scheduled'));
+      items.forEach(function (j) {
+        var c = el('div', 'cal-c ' + type(j));
+        c.append(el('b', null, j.property === 'Team' ? 'Team' : pname(j.property)), document.createTextNode(title(j) + ' '));
+        box.append(tag(c, j.who));
+      });
+    };
+    var key = el('p', 'cal-key');
+    [['arr', 'Guests and owners'], ['visit', 'Visits and deliveries'], ['task', 'Tasks']].forEach(function (k) { var s = el('span'); s.append(el('i', k[0]), document.createTextNode(k[1])); key.append(s); });
+    var week = el('div', 'cal-week'), strip = el('div', 'cal-strip'), panes = el('div', 'cal-panes');
+    var first = days.filter(function (d) { return on(d).length; })[0] || days[0];
+    days.forEach(function (d) {
+      var x = dt(d), col = el('div', 'cal-col'), head = el('div', 'cal-dh');
+      head.append(el('span', null, D[x.getUTCDay()]), el('b', null, String(x.getUTCDate())));
+      col.append(head); chips(col, d); week.append(col);
+      var b = el('button', d === first ? 'on' : ''), dots = el('u');
+      b.type = 'button';
+      on(d).forEach(function (j) { dots.append(el('i', type(j))); });
+      b.append(el('span', null, D[x.getUTCDay()]), el('b', null, String(x.getUTCDate())), dots);
+      var pane = el('div', 'cal-pane' + (d === first ? ' on' : ''));
+      pane.append(el('h3', null, lab(d))); chips(pane, d);
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(strip.children, function (y) { y.classList.toggle('on', y === b); });
+        Array.prototype.forEach.call(panes.children, function (y) { y.classList.toggle('on', y === pane); });
+      });
+      strip.append(b); panes.append(pane);
     });
-    main.append(grid);
+    main.append(key, week, strip, panes);
 
     /* work done and time */
     var sec = el('details', 'hw-work'); sec.setAttribute('data-done', '');
